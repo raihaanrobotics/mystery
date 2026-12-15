@@ -63,6 +63,15 @@
       }
     }
 
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 45;
+      pointer-events: none;
+    }
+
     .wrap {
       position: relative;
       z-index: 1;
@@ -378,13 +387,6 @@
       box-shadow: 0 10px 26px rgba(255, 255, 255, 0.16);
     }
 
-    .btn-gold {
-      background: var(--gold);
-      color: #160f02;
-      border-color: var(--gold);
-      font-weight: 800;
-    }
-
     .note {
       width: 100%;
       padding: 14px 18px;
@@ -418,7 +420,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
 
     .code-pill {
@@ -435,15 +437,6 @@
       font-weight: 800;
       font-size: 0.86rem;
       color: #fde68a;
-    }
-
-    .cert-preview {
-      display: none;
-      margin-top: 10px;
-      max-height: 150px;
-      width: auto;
-      border-radius: 12px;
-      border: 1px solid var(--line);
     }
 
     .bottom-bar {
@@ -534,6 +527,8 @@
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
+
   <div class="wrap">
     <header class="head">
       <div class="head-top">
@@ -597,19 +592,14 @@
         <div class="note glass" id="noteBox" style="display:none;"></div>
 
         <section class="claim glass" id="claimSection">
-          <div class="eyebrow" style="color:var(--gold); text-align:left; margin-bottom:4px;">Unlocked • White Peach Edition</div>
-          <div style="font-size:1.05rem; font-weight:800;">Certificate &amp; Checkers Voucher</div>
+          <div class="eyebrow" style="color:var(--gold); text-align:left;">Unlocked • White Peach Edition</div>
           <div class="claim-bar">
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <a class="btn btn-gold" id="dlCert" href="certificate.png" download="certificate.png">Download Certificate</a>
-              <button class="btn" id="previewCert">Preview</button>
-            </div>
+            <span style="font-size:0.95rem; font-weight:800;">Checkers Voucher</span>
             <div class="code-pill">
               <span id="voucherOut">CHECKERS-WICODE</span>
               <button class="btn" id="copyVoucher" style="padding:5px 10px; font-size:0.76rem;">Copy</button>
             </div>
           </div>
-          <img class="cert-preview" id="certImg" src="certificate.png" alt="Certificate" />
         </section>
       </section>
     </main>
@@ -644,14 +634,9 @@
           <input id="iCode" />
         </div>
         <div class="field">
-          <label>Certificate Image</label>
-          <input id="iCert" />
+          <label>Revealed Can Image</label>
+          <input id="iCanImg" />
         </div>
-      </div>
-
-      <div class="field">
-        <label>Revealed Can Image</label>
-        <input id="iCanImg" />
       </div>
 
       <div id="iNotes"></div>

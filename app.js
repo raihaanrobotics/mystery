@@ -4,7 +4,6 @@ const DEFAULTS = {
   name: "Raelene",
   start: new Date().toISOString().slice(0, 10),
   code: "CHECKERS-WICODE",
-  cert: "certificate.png",
   canImg: "1000190423.png",
   notes: [
     "I wanted to give you something small to look forward to all week, starting with a fresh pour just for you.",
@@ -17,6 +16,7 @@ const DEFAULTS = {
   ]
 };
 
+/* --- Haptics --- */
 function haptic(pattern) {
   try {
     if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
@@ -25,6 +25,183 @@ function haptic(pattern) {
   } catch (_) {}
 }
 
+/* --- Web Audio Sound Effects --- */
+let audioCtx = null;
+
+function ensureAudio() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return null;
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  } catch (_) {
+    return null;
+  }
+}
+
+function playPourTick(progressPct) {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    const baseFreq = 260 + (progressPct / 100) * 240 + (Math.random() * 45);
+    osc.frequency.setValueAtTime(baseFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.045);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.035, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.055);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  } catch (_) {}
+}
+
+function playDayComplete() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const notes = [523.25, 659.25, 783.99];
+    notes.forEach((freq, idx) => {
+      const now = ctx.currentTime + idx * 0.07;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.07, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    });
+  } catch (_) {}
+}
+
+function playRevealFanfare() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const chord = [523.25, 659.25, 783.99, 1046.5];
+    chord.forEach((freq, idx) => {
+      const now = ctx.currentTime + idx * 0.085;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.58);
+    });
+  } catch (_) {}
+}
+
+function playClickSound() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
+
+    gain.gain.setValueAtTime(0.03, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.04);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.045);
+  } catch (_) {}
+}
+
+/* --- White Confetti Animation --- */
+const confettiCanvas = document.getElementById("confettiCanvas");
+const confettiCtx = confettiCanvas.getContext("2d");
+let confettiPieces = [];
+let confettiRaf = null;
+let confettiTriggeredForReveal = false;
+
+function resizeConfetti() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  confettiCanvas.width = Math.floor(window.innerWidth * dpr);
+  confettiCanvas.height = Math.floor(window.innerHeight * dpr);
+  confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function triggerWhiteConfetti() {
+  resizeConfetti();
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  confettiPieces = Array.from({ length: 110 }, () => ({
+    x: Math.random() * w,
+    y: -20 - Math.random() * h * 0.45,
+    w: 5 + Math.random() * 6,
+    h: 3 + Math.random() * 4.5,
+    vx: (Math.random() - 0.5) * 2.2,
+    vy: 1.8 + Math.random() * 3.1,
+    rot: Math.random() * Math.PI * 2,
+    vRot: (Math.random() - 0.5) * 0.14,
+    swayPhase: Math.random() * Math.PI * 2,
+    alpha: 0.65 + Math.random() * 0.35
+  }));
+
+  if (!confettiRaf) {
+    stepConfetti();
+  }
+}
+
+function stepConfetti() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  confettiCtx.clearRect(0, 0, w, h);
+
+  let alive = false;
+  for (const p of confettiPieces) {
+    if (p.y < h + 30) {
+      alive = true;
+      p.swayPhase += 0.06;
+      p.x += p.vx + Math.sin(p.swayPhase) * 0.65;
+      p.y += p.vy;
+      p.rot += p.vRot;
+
+      confettiCtx.save();
+      confettiCtx.translate(p.x, p.y);
+      confettiCtx.rotate(p.rot);
+      confettiCtx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+      confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      confettiCtx.restore();
+    }
+  }
+
+  if (alive) {
+    confettiRaf = requestAnimationFrame(stepConfetti);
+  } else {
+    confettiCtx.clearRect(0, 0, w, h);
+    confettiRaf = null;
+  }
+}
+
+window.addEventListener("resize", resizeConfetti);
+
+/* --- App State --- */
 function loadConfig() {
   try {
     if (location.hash.startsWith("#p=")) {
@@ -97,8 +274,12 @@ function finishDay(d) {
     notify(`Day ${d} poured`);
   }
   if (!wasComplete && allSevenComplete()) {
+    confettiTriggeredForReveal = true;
+    playRevealFanfare();
+    triggerWhiteConfetti();
     haptic([35, 50, 35, 50, 90]);
   } else {
+    playDayComplete();
     haptic([25, 40, 45]);
   }
   render();
@@ -154,6 +335,10 @@ function updateCanVisual() {
     revealImg.classList.add("show");
     mysterySvg.classList.add("hidden");
     document.getElementById("canGlow").style.opacity = "0.38";
+    if (!confettiTriggeredForReveal) {
+      confettiTriggeredForReveal = true;
+      triggerWhiteConfetti();
+    }
   } else {
     revealImg.classList.remove("show");
     mysterySvg.classList.remove("hidden");
@@ -179,6 +364,7 @@ function render() {
     if (d === viewDay) b.classList.add("current");
     b.textContent = `${d}`;
     b.onclick = () => {
+      playClickSound();
       haptic(12);
       viewDay = d;
       render();
@@ -214,8 +400,6 @@ function render() {
   const claim = document.getElementById("claimSection");
   claim.classList.toggle("show", revealed);
   document.getElementById("voucherOut").textContent = cfg.code;
-  document.getElementById("dlCert").href = cfg.cert;
-  document.getElementById("certImg").src = cfg.cert;
 }
 
 function mountGame(day, container) {
@@ -226,8 +410,10 @@ function mountGame(day, container) {
 
   const start = (e) => {
     e.preventDefault();
+    ensureAudio();
     clearInterval(iv);
     stage.classList.add("pouring");
+    playPourTick(0);
     haptic(15);
     iv = setInterval(() => {
       v = Math.min(100, v + 3.5);
@@ -236,6 +422,7 @@ function mountGame(day, container) {
 
       if (v - lastPulse >= 25) {
         lastPulse = v;
+        playPourTick(v);
         haptic(10);
       }
 
@@ -264,10 +451,18 @@ function mountGame(day, container) {
 function resetAll() {
   previewPourPct = null;
   bubblesBuilt = false;
+  confettiTriggeredForReveal = false;
+  confettiPieces = [];
+  if (confettiRaf) {
+    cancelAnimationFrame(confettiRaf);
+    confettiRaf = null;
+  }
+  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
   document.getElementById("canStage").classList.remove("pouring");
   state = { done: [], offset: 0 };
   viewDay = null;
   saveState();
+  playClickSound();
   haptic(20);
   render();
   notify("Reset to 0%");
@@ -280,6 +475,7 @@ document.getElementById("resetBtn").onclick = () => {
 };
 
 document.getElementById("prevBtn").onclick = () => {
+  playClickSound();
   haptic(12);
   const currentUnlocked = unlockedDay();
   if (currentUnlocked > 1) {
@@ -291,6 +487,7 @@ document.getElementById("prevBtn").onclick = () => {
 };
 
 document.getElementById("nextBtn").onclick = () => {
+  playClickSound();
   haptic(12);
   const currentUnlocked = unlockedDay();
   if (currentUnlocked < 7) {
@@ -302,23 +499,18 @@ document.getElementById("nextBtn").onclick = () => {
 };
 
 document.getElementById("copyVoucher").onclick = () => {
+  playClickSound();
   haptic(15);
   navigator.clipboard?.writeText(cfg.code);
   notify("Code copied");
 };
 
-document.getElementById("previewCert").onclick = () => {
-  haptic(12);
-  const img = document.getElementById("certImg");
-  img.style.display = img.style.display === "block" ? "none" : "block";
-};
-
 const modal = document.getElementById("modalBg");
 document.getElementById("openSetup").onclick = () => {
+  playClickSound();
   document.getElementById("iName").value = cfg.name;
   document.getElementById("iStart").value = cfg.start;
   document.getElementById("iCode").value = cfg.code;
-  document.getElementById("iCert").value = cfg.cert;
   document.getElementById("iCanImg").value = cfg.canImg;
   document.getElementById("iNotes").innerHTML = cfg.notes
     .map((n, i) => `<div class="field"><label>Message ${i + 1}</label><textarea data-i="${i}">${n}</textarea></div>`)
@@ -326,13 +518,16 @@ document.getElementById("openSetup").onclick = () => {
   modal.classList.add("open");
 };
 
-document.getElementById("closeSetup").onclick = () => modal.classList.remove("open");
+document.getElementById("closeSetup").onclick = () => {
+  playClickSound();
+  modal.classList.remove("open");
+};
 
 document.getElementById("saveSetup").onclick = () => {
+  playClickSound();
   cfg.name = document.getElementById("iName").value.trim() || DEFAULTS.name;
   cfg.start = document.getElementById("iStart").value || DEFAULTS.start;
   cfg.code = document.getElementById("iCode").value.trim() || DEFAULTS.code;
-  cfg.cert = document.getElementById("iCert").value.trim() || DEFAULTS.cert;
   cfg.canImg = document.getElementById("iCanImg").value.trim() || DEFAULTS.canImg;
   cfg.notes = Array.from(document.querySelectorAll("#iNotes textarea")).map((t) => t.value);
 
