@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7-Day Mystery Can — Raelene</title>
+  <style>
+    :root {
+      --bg: #060911;
+      --ink: #f8fafc;
+      --sub: #94a3b8;
+      --line: rgba(255, 255, 255, 0.08);
+      --surface: rgba(15, 23, 42, 0.58);
+      --peach-a: #f472b6;
+      --peach-b: #be185d;
+      --gold: #f59e0b;
+      --ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 22% 14%, rgba(244, 114, 182, 0.15), transparent 40%),
+        radial-gradient(circle at 82% 18%, rgba(245, 158, 11, 0.11), transparent 42%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 28px 20px 88px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .head {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .head-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--sub);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand::before {
+      content: "";
+      width: 18px;
+      height: 10px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--peach-a), var(--gold));
+      transform: skewX(-16deg);
+    }
+
+    .step-nav {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .step-btn {
+      flex: 1;
+      max-width: 48px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--sub);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .step-btn:hover { transform: translateY(-1px); }
+    .step-btn.open { color: var(--ink); border-color: rgba(255, 255, 255, 0.2); }
+    .step-btn.done { border-color: rgba(34, 197, 94, 0.55); color: #86efac; }
+    .step-btn.current {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 44px;
+      align-items: center;
+      padding: 36px 0 28px;
+    }
+
+    @media (max-width: 720px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 24px 0 16px;
+        justify-items: center;
+      }
+    }
+
+    /* Can Visual */
+    .can-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .can-stage {
+      position: relative;
+      width: 164px;
+      height: 294px;
+      display: grid;
+      place-items: center;
+    }
+
+    .can-stage.pouring .can-svg {
+      animation: canJitter 0.14s infinite alternate ease-in-out;
+    }
+
+    @keyframes canJitter {
+      from { transform: translateX(-1.5px) rotate(-0.5deg); }
+      to { transform: translateX(1.5px) rotate(0.5deg); }
+    }
+
+    .can-glow {
+      position: absolute;
+      width: 145px;
+      height: 200px;
+      border-radius: 50%;
+      background: var(--peach-a);
+      filter: blur(46px);
+      opacity: 0.2;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .can-svg {
+      position: relative;
+      z-index: 2;
+      width: 150px;
+      height: 286px;
+      filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.72));
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .can-svg.hidden {
+      opacity: 0;
+      transform: scale(0.95);
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .can-reveal-img {
+      position: relative;
+      z-index: 2;
+      max-width: 156px;
+      max-height: 288px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      opacity: 0;
+      transform: scale(0.92);
+      display: none;
+      filter: drop-shadow(0 24px 38px rgba(244, 114, 182, 0.28));
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .can-reveal-img.show {
+      display: block;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes bubbleRise {
+      0% {
+        transform: translateY(0) scale(0.75);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.65;
+      }
+      85% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(-230px) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    .fizz-bubble {
+      animation: bubbleRise var(--b-dur, 2.6s) linear infinite;
+      animation-delay: var(--b-delay, 0s);
+    }
+
+    .pct-readout {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      color: var(--sub);
+    }
+
+    .pct-readout strong {
+      color: var(--ink);
+      font-size: 1.05rem;
+    }
+
+    /* Stage Panel */
+    .panel { width: 100%; }
+
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--peach-a);
+      margin-bottom: 6px;
+    }
+
+    .title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .interaction {
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+
+    .interaction.done-state {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .interaction { align-items: center; text-align: center; }
+      .title { font-size: 1.4rem; }
+    }
+
+    .track {
+      width: 100%;
+      max-width: 280px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .track-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--peach-a), var(--gold));
+      transition: width 0.05s linear;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px 18px;
+      border-radius: 11px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255, 255, 255, 0.24); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-go {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+      font-weight: 800;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #160f02;
+      border-color: var(--gold);
+      font-weight: 800;
+    }
+
+    .note {
+      margin-top: 6px;
+      padding: 14px 0 14px 16px;
+      border-left: 2px solid var(--peach-a);
+      font-size: 1.02rem;
+      line-height: 1.65;
+      color: #f1f5f9;
+      animation: fade 0.25s ease;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Day 7 Claim */
+    .claim {
+      display: none;
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      animation: fade 0.3s ease;
+    }
+
+    .claim.show { display: block; }
+
+    .claim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fde68a;
+    }
+
+    .cert-preview {
+      display: none;
+      margin-top: 16px;
+      max-width: 480px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+
+    /* Bottom Controls */
+    .bottom-bar {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      display: flex;
+      gap: 8px;
+      z-index: 30;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #0d1424;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) { .grid2 { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(12px);
+      background: #111b33;
+      color: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="head">
+      <div class="head-top">
+        <div class="brand">7-Day Drop</div>
+        <div style="display:flex; gap:6px;">
+          <button class="step-btn" id="prevBtn" title="Preview earlier day">−1</button>
+          <button class="step-btn" id="nextBtn" title="Preview later day">+1</button>
+        </div>
+      </div>
+      <nav class="step-nav" id="stepNav"></nav>
+    </header>
+
+    <main class="hero">
+      <div class="can-box">
+        <div class="can-stage" id="canStage">
+          <div class="can-glow" id="canGlow"></div>
+          <img class="can-reveal-img" id="canRevealImg" src="1000190423.png" alt="Red Bull The Peach Edition" />
+          <svg class="can-svg" id="canMysterySvg" viewBox="0 0 150 286" aria-hidden="true">
+            <defs>
+              <linearGradient id="darkMetal" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#0b101d" />
+                <stop offset="18%" stop-color="#334155" />
+                <stop offset="36%" stop-color="#070a12" />
+                <stop offset="70%" stop-color="#182236" />
+                <stop offset="88%" stop-color="#64748b" />
+                <stop offset="100%" stop-color="#0b101d" />
+              </linearGradient>
+              <linearGradient id="peachFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f472b6" stop-opacity="0.92" />
+                <stop offset="100%" stop-color="#be185d" stop-opacity="0.96" />
+              </linearGradient>
+              <clipPath id="canBodyClip">
+                <rect x="18" y="14" width="114" height="258" rx="20" />
+              </clipPath>
+              <clipPath id="liquidClip">
+                <rect id="liqClipRect" x="18" y="272" width="114" height="0" style="transition: y 0.12s linear, height 0.12s linear;" />
+              </clipPath>
+            </defs>
+
+            <!-- Unified Can Body & Flush Top Rim -->
+            <g clip-path="url(#canBodyClip)">
+              <rect x="18" y="14" width="114" height="258" fill="url(#darkMetal)" />
+              <!-- Subtle flush top rim band -->
+              <rect x="18" y="14" width="114" height="6" fill="rgba(255,255,255,0.22)" />
+
+              <!-- Liquid Fill -->
+              <rect id="liqRect" x="18" y="272" width="114" height="0" fill="url(#peachFill)" style="transition: y 0.12s linear, height 0.12s linear;" />
+
+              <!-- Always-animating bubbles inside the liquid -->
+              <g id="bubblesGroup" clip-path="url(#liquidClip)"></g>
+            </g>
+
+            <rect x="18" y="14" width="114" height="258" rx="20" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+
+            <!-- Clean Mystery Can Label -->
+            <line x1="38" y1="112" x2="112" y2="112" stroke="#f472b6" stroke-width="2" stroke-linecap="round" />
+            <text x="75" y="138" text-anchor="middle" fill="#fbcfe8" font-size="8.2" font-weight="800" letter-spacing="2">MYSTERY CAN</text>
+            <text id="mysteryName" x="75" y="164" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="900" letter-spacing="1.2">RAELENE</text>
+          </svg>
+        </div>
+
+        <div class="pct-readout"><strong id="pctText">0%</strong> FULL</div>
+      </div>
+
+      <section class="panel">
+        <div class="eyebrow" id="dayEyebrow">Day 1 of 7</div>
+        <h1 class="title" id="dayHeading">Pour Layer 01</h1>
+        <div class="interaction" id="interaction"></div>
+        <div class="note" id="noteBox" style="display:none;"></div>
+      </section>
+    </main>
+
+    <section class="claim" id="claimSection">
+      <div class="eyebrow" style="color:var(--gold);">Unlocked • White Peach Edition</div>
+      <div style="font-size:1.25rem; font-weight:800;">Certificate &amp; Checkers Voucher</div>
+      <div class="claim-bar">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-gold" id="dlCert" href="certificate.png" download="certificate.png">Download Certificate</a>
+          <button class="btn" id="previewCert">Preview</button>
+        </div>
+        <div class="code-pill">
+          <span id="voucherOut">CHECKERS-WICODE</span>
+          <button class="btn" id="copyVoucher" style="padding:6px 11px; font-size:0.78rem;">Copy</button>
+        </div>
+      </div>
+      <img class="cert-preview" id="certImg" src="certificate.png" alt="Certificate" />
+    </section>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="btn" id="quickReset">Reset</button>
+    <button class="btn" id="openSetup">Setup</button>
+  </div>
+
+  <div class="modal-bg" id="modalBg">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong>Setup</strong>
+        <button class="step-btn" id="closeSetup">✕</button>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label>Recipient Name</label>
+          <input id="iName" />
+        </div>
+        <div class="field">
+          <label>Start Date</label>
+          <input type="date" id="iStart" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label>Checkers Voucher Code</label>
+          <input id="iCode" />
+        </div>
+        <div class="field">
+          <label>Certificate Image</label>
+          <input id="iCert" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Revealed Can Image</label>
+        <input id="iCanImg" />
+      </div>
+
+      <div id="iNotes"></div>
+
+      <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+        <button class="btn btn-go" id="saveSetup">Save &amp; Copy Link</button>
+        <button class="btn" id="resetBtn">Reset Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
