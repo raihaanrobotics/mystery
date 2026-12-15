@@ -169,8 +169,6 @@ function render() {
   updateCanVisual();
 
   document.getElementById("dayEyebrow").textContent = `Day ${viewDay} of 7`;
-  document.getElementById("dayHeading").textContent =
-    viewDay === 7 ? "Final Pour & Reveal" : `Pour Layer 0${viewDay}`;
 
   const inter = document.getElementById("interaction");
   const note = document.getElementById("noteBox");

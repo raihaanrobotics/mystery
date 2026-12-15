@@ -230,19 +230,12 @@
     .panel { width: 100%; }
 
     .eyebrow {
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       font-weight: 800;
       letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--peach-a);
-      margin-bottom: 6px;
-    }
-
-    .title {
-      font-size: 1.65rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .interaction {
@@ -264,7 +257,6 @@
 
     @media (max-width: 720px) {
       .interaction { align-items: center; text-align: center; }
-      .title { font-size: 1.4rem; }
     }
 
     .track {
@@ -319,10 +311,10 @@
     }
 
     .note {
-      margin-top: 6px;
+      margin-top: 4px;
       padding: 14px 0 14px 16px;
       border-left: 2px solid var(--peach-a);
-      font-size: 1.02rem;
+      font-size: 1.05rem;
       line-height: 1.65;
       color: #f1f5f9;
       animation: fade 0.25s ease;
@@ -504,22 +496,15 @@
               </clipPath>
             </defs>
 
-            <!-- Unified Can Body & Flush Top Rim -->
             <g clip-path="url(#canBodyClip)">
               <rect x="18" y="14" width="114" height="258" fill="url(#darkMetal)" />
-              <!-- Subtle flush top rim band -->
               <rect x="18" y="14" width="114" height="6" fill="rgba(255,255,255,0.22)" />
-
-              <!-- Liquid Fill -->
               <rect id="liqRect" x="18" y="272" width="114" height="0" fill="url(#peachFill)" style="transition: y 0.12s linear, height 0.12s linear;" />
-
-              <!-- Always-animating bubbles inside the liquid -->
               <g id="bubblesGroup" clip-path="url(#liquidClip)"></g>
             </g>
 
             <rect x="18" y="14" width="114" height="258" rx="20" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
 
-            <!-- Clean Mystery Can Label -->
             <line x1="38" y1="112" x2="112" y2="112" stroke="#f472b6" stroke-width="2" stroke-linecap="round" />
             <text x="75" y="138" text-anchor="middle" fill="#fbcfe8" font-size="8.2" font-weight="800" letter-spacing="2">MYSTERY CAN</text>
             <text id="mysteryName" x="75" y="164" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="900" letter-spacing="1.2">RAELENE</text>
@@ -531,14 +516,13 @@
 
       <section class="panel">
         <div class="eyebrow" id="dayEyebrow">Day 1 of 7</div>
-        <h1 class="title" id="dayHeading">Pour Layer 01</h1>
         <div class="interaction" id="interaction"></div>
         <div class="note" id="noteBox" style="display:none;"></div>
       </section>
     </main>
 
     <section class="claim" id="claimSection">
-      <div class="eyebrow" style="color:var(--gold);">Unlocked • White Peach Edition</div>
+      <div class="eyebrow" style="color:var(--gold); margin-bottom:6px;">Unlocked • White Peach Edition</div>
       <div style="font-size:1.25rem; font-weight:800;">Certificate &amp; Checkers Voucher</div>
       <div class="claim-bar">
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
