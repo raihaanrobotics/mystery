@@ -17,6 +17,14 @@ const DEFAULTS = {
   ]
 };
 
+function haptic(pattern) {
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(pattern);
+    }
+  } catch (_) {}
+}
+
 function loadConfig() {
   try {
     if (location.hash.startsWith("#p=")) {
@@ -37,7 +45,7 @@ function loadState() {
 
 let cfg = loadConfig();
 let state = loadState();
-let viewDay = 1;
+let viewDay = null;
 let previewPourPct = null;
 let bubblesBuilt = false;
 
@@ -81,11 +89,17 @@ function allSevenComplete() {
 function finishDay(d) {
   previewPourPct = null;
   document.getElementById("canStage").classList.remove("pouring");
+  const wasComplete = allSevenComplete();
   if (!state.done.includes(d)) {
     state.done.push(d);
     state.done.sort((a, b) => a - b);
     saveState();
     notify(`Day ${d} poured`);
+  }
+  if (!wasComplete && allSevenComplete()) {
+    haptic([35, 50, 35, 50, 90]);
+  } else {
+    haptic([25, 40, 45]);
   }
   render();
 }
@@ -151,7 +165,9 @@ function updateCanVisual() {
 
 function render() {
   const maxDay = unlockedDay();
-  if (viewDay > maxDay) viewDay = maxDay;
+  if (viewDay === null || viewDay > maxDay) {
+    viewDay = maxDay;
+  }
 
   const nav = document.getElementById("stepNav");
   nav.innerHTML = "";
@@ -162,7 +178,11 @@ function render() {
     if (state.done.includes(d)) b.classList.add("done");
     if (d === viewDay) b.classList.add("current");
     b.textContent = `${d}`;
-    b.onclick = () => { viewDay = d; render(); };
+    b.onclick = () => {
+      haptic(12);
+      viewDay = d;
+      render();
+    };
     nav.appendChild(b);
   }
 
@@ -210,18 +230,25 @@ function mountGame(day, container) {
   const btn = container.querySelector("#holdBtn");
   const status = container.querySelector("#pourStatus");
   const stage = document.getElementById("canStage");
-  let v = 0, iv = null;
+  let v = 0, iv = null, lastPulse = 0;
 
   const start = (e) => {
     e.preventDefault();
     clearInterval(iv);
     stage.classList.add("pouring");
+    haptic(15);
     iv = setInterval(() => {
       v = Math.min(100, v + 3.5);
       fill.style.width = `${v}%`;
       status.textContent = `${Math.round(v)}%`;
       previewPourPct = v;
       updateCanVisual();
+
+      if (v - lastPulse >= 25) {
+        lastPulse = v;
+        haptic(10);
+      }
+
       if (v >= 100) {
         clearInterval(iv);
         finishDay(day);
@@ -234,6 +261,7 @@ function mountGame(day, container) {
     stage.classList.remove("pouring");
     if (v < 100) {
       v = 0;
+      lastPulse = 0;
       previewPourPct = null;
       fill.style.width = "0%";
       status.textContent = "0%";
@@ -250,8 +278,9 @@ function resetAll() {
   bubblesBuilt = false;
   document.getElementById("canStage").classList.remove("pouring");
   state = { done: [], offset: 0 };
-  viewDay = 1;
+  viewDay = null;
   saveState();
+  haptic(20);
   render();
   notify("Reset to 0%");
 }
@@ -263,23 +292,35 @@ document.getElementById("resetBtn").onclick = () => {
 };
 
 document.getElementById("prevBtn").onclick = () => {
-  state.offset = (state.offset || 0) - 1;
-  saveState();
-  render();
+  haptic(12);
+  const currentUnlocked = unlockedDay();
+  if (currentUnlocked > 1) {
+    state.offset = (state.offset || 0) - 1;
+    viewDay = null;
+    saveState();
+    render();
+  }
 };
 
 document.getElementById("nextBtn").onclick = () => {
-  state.offset = (state.offset || 0) + 1;
-  saveState();
-  render();
+  haptic(12);
+  const currentUnlocked = unlockedDay();
+  if (currentUnlocked < 7) {
+    state.offset = (state.offset || 0) + 1;
+    viewDay = null;
+    saveState();
+    render();
+  }
 };
 
 document.getElementById("copyVoucher").onclick = () => {
+  haptic(15);
   navigator.clipboard?.writeText(cfg.code);
   notify("Code copied");
 };
 
 document.getElementById("previewCert").onclick = () => {
+  haptic(12);
   const img = document.getElementById("certImg");
   img.style.display = img.style.display === "block" ? "none" : "block";
 };
@@ -311,6 +352,7 @@ document.getElementById("saveSetup").onclick = () => {
   location.hash = `p=${encoded}`;
   navigator.clipboard?.writeText(`${location.origin}${location.pathname}#p=${encoded}`);
   modal.classList.remove("open");
+  viewDay = null;
   render();
   notify("Link copied");
 };
