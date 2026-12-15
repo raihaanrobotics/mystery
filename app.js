@@ -32,8 +32,12 @@ function ensureAudio() {
   try {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) return null;
-    if (!audioCtx) audioCtx = new AudioContext();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (!audioCtx) {
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
     return audioCtx;
   } catch (_) {
     return null;
@@ -53,7 +57,7 @@ function playPourTick(progressPct) {
     osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.045);
 
     gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.035, now + 0.01);
+    gain.gain.linearRampToValueAtTime(0.04, now + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.055);
 
     osc.connect(gain);
@@ -76,7 +80,7 @@ function playDayComplete() {
       osc.frequency.setValueAtTime(freq, now);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.07, now + 0.015);
+      gain.gain.linearRampToValueAtTime(0.075, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
 
       osc.connect(gain);
@@ -100,7 +104,7 @@ function playRevealFanfare() {
       osc.frequency.setValueAtTime(freq, now);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+      gain.gain.linearRampToValueAtTime(0.095, now + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
 
       osc.connect(gain);
@@ -122,7 +126,7 @@ function playClickSound() {
     osc.frequency.setValueAtTime(420, now);
     osc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
 
-    gain.gain.setValueAtTime(0.03, now);
+    gain.gain.setValueAtTime(0.035, now);
     gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.04);
 
     osc.connect(gain);
@@ -406,10 +410,12 @@ function mountGame(day, container) {
   container.innerHTML = `<button class="btn btn-go" id="holdBtn">Hold to Pour</button>`;
   const btn = container.querySelector("#holdBtn");
   const stage = document.getElementById("canStage");
-  let v = 0, iv = null, lastPulse = 0;
+  let v = 0, iv = null, lastPulse = 0, active = false;
 
   const start = (e) => {
+    if (active) return;
     e.preventDefault();
+    active = true;
     ensureAudio();
     clearInterval(iv);
     stage.classList.add("pouring");
@@ -427,6 +433,7 @@ function mountGame(day, container) {
       }
 
       if (v >= 100) {
+        active = false;
         clearInterval(iv);
         finishDay(day);
       }
@@ -434,6 +441,8 @@ function mountGame(day, container) {
   };
 
   const stop = () => {
+    if (!active) return;
+    active = false;
     clearInterval(iv);
     stage.classList.remove("pouring");
     if (v < 100) {
@@ -444,8 +453,13 @@ function mountGame(day, container) {
     }
   };
 
-  btn.onmousedown = btn.ontouchstart = start;
-  window.onmouseup = window.ontouchend = stop;
+  if (window.PointerEvent) {
+    btn.onpointerdown = start;
+    window.onpointerup = window.onpointercancel = stop;
+  } else {
+    btn.onmousedown = btn.ontouchstart = start;
+    window.onmouseup = window.ontouchend = window.ontouchcancel = stop;
+  }
 }
 
 function resetAll() {
