@@ -198,7 +198,7 @@ function render() {
 
   if (viewDay > maxDay) {
     inter.classList.remove("done-state");
-    inter.innerHTML = `<span style="color:var(--sub); font-weight:700;">Unlocks on Day ${viewDay}</span>`;
+    inter.innerHTML = `<span style="color:var(--sub); font-weight:700; font-size:0.88rem;">Unlocks on Day ${viewDay}</span>`;
     note.style.display = "none";
   } else if (isDone) {
     inter.classList.add("done-state");
@@ -219,16 +219,8 @@ function render() {
 }
 
 function mountGame(day, container) {
-  container.innerHTML = `
-    <div class="track"><div class="track-fill" id="trk"></div></div>
-    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:center;">
-      <button class="btn btn-go" id="holdBtn">Hold to Pour</button>
-      <span id="pourStatus" style="font-size:0.84rem; font-weight:700; color:var(--sub);">0%</span>
-    </div>
-  `;
-  const fill = container.querySelector("#trk");
+  container.innerHTML = `<button class="btn btn-go" id="holdBtn">Hold to Pour</button>`;
   const btn = container.querySelector("#holdBtn");
-  const status = container.querySelector("#pourStatus");
   const stage = document.getElementById("canStage");
   let v = 0, iv = null, lastPulse = 0;
 
@@ -239,8 +231,6 @@ function mountGame(day, container) {
     haptic(15);
     iv = setInterval(() => {
       v = Math.min(100, v + 3.5);
-      fill.style.width = `${v}%`;
-      status.textContent = `${Math.round(v)}%`;
       previewPourPct = v;
       updateCanVisual();
 
@@ -263,8 +253,6 @@ function mountGame(day, container) {
       v = 0;
       lastPulse = 0;
       previewPourPct = null;
-      fill.style.width = "0%";
-      status.textContent = "0%";
       updateCanVisual();
     }
   };
